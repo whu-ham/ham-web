@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 2.3
- * @date 2026/5/26 10:42:28
+ * @version 2.4
+ * @date 2026/12/8 12:19:19
  *
  * Custom hook for /sso-authorize page orchestration.
  *
@@ -54,7 +54,8 @@ const parseParams = (): SsoAuthorizeParams | null => {
 	const codeChallenge = usp.get('code_challenge')?.trim() || undefined;
 	const codeChallengeMethod =
 		usp.get('code_challenge_method')?.trim() || undefined;
-	const nonce = usp.get('nonce')?.trim() || undefined;
+	// The client compares the returned OIDC nonce byte for byte.
+	const nonce = usp.get('nonce') || undefined;
 	return {
 		appId,
 		scope,

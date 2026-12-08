@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.1
- * @date 2026/12/8 12:16:46
+ * @version 1.2
+ * @date 2026/12/8 12:19:14
  *
  * Unit tests for useSsoAuthorize — the orchestrator behind /sso-authorize.
  *
@@ -295,7 +295,7 @@ describe('useSsoAuthorize — mobile deep-link handoff', () => {
 			state: 'state+1&2',
 			code_challenge: 'xTYRBLTDt1gS3-rw_3FBVafZ0iNg9bZYBbG8fRPvkEs',
 			code_challenge_method: 'S256',
-			nonce: 'nonce+/=',
+			nonce: ' nonce+/= ',
 		};
 		setUrl(query(input));
 		setUserAgent(IOS_UA);
