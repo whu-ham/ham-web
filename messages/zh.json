@@ -159,6 +159,7 @@
 			"authorize": "授权",
 			"previouslyAuthorized": "你此前已授权过此应用",
 			"fetchFailed": "授权信息获取失败",
+			"invalidClient": "此应用的连接无效或已过期。请返回发起授权的应用，重新添加 Ham 连接并发起授权。刷新此页无法恢复连接。",
 			"submitFailed": "授权失败",
 			"serverError": "服务器错误，请稍后重试",
 			"accessDenied": "已取消授权",

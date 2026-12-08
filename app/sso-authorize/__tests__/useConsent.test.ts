@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.0
- * @date 2026/9/26 20:45:00
+ * @version 1.1
+ * @date 2026/12/8 11:38:17
  *
  * Unit tests for useConsent — the logic behind the SSO consent screen.
  *
@@ -197,6 +197,19 @@ describe('useConsent — consent info', () => {
 
 		await waitFor(() => expect(result.current.error).toBe('fetchFailed'));
 		expect(result.current.info).toBeNull();
+	});
+
+	it('shows recovery guidance for an unknown or expired client', async () => {
+		infoSpy.mockRejectedValue(
+			new ApiError(400, { code: '13001', message: 'Sensitive backend detail' })
+		);
+
+		const { result } = renderConsent({ appId: 'dyn_test_client' });
+
+		await waitFor(() => expect(result.current.error).toBe('invalidClient'));
+		expect(result.current.info).toBeNull();
+		expect(replaceLocation).not.toHaveBeenCalled();
+		expect(confirmSpy).not.toHaveBeenCalled();
 	});
 
 	it('ignores a reply that lands after unmount', async () => {
