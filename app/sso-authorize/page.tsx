@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.4
- * @date 2026/9/10 18:55:06
+ * @version 1.5
+ * @date 2026/12/8 12:12:55
  *
  * SSO authorize page.
  * - Desktop + !me → redirect to /login (server-side)
@@ -17,6 +17,7 @@ import { redirect } from 'next/navigation';
 import InvalidRequestView from '@/app/sso-authorize/InvalidRequestView';
 import PageFrame from '@/components/layout/PageFrame';
 import { fetchMe } from '@/app/lib/auth';
+import { loginUrlWithFrom } from '@/services/redirect';
 
 export const generateMetadata = async (): Promise<Metadata> => {
 	const t = await getTranslations('sso');
@@ -55,13 +56,22 @@ export const generateMetadata = async (): Promise<Metadata> => {
 	};
 };
 
+// Only carry parameters already consumed by the consent flow, not arbitrary
+// OAuth extensions or user-supplied login redirect targets.
+const authorizeParams = [
+	'client_id',
+	'redirect_uri',
+	'scope',
+	'state',
+	'code_challenge',
+	'code_challenge_method',
+	'nonce',
+] as const;
+
 interface PageProps {
-	searchParams: Promise<{
-		client_id?: string;
-		redirect_uri?: string;
-		scope?: string;
-		state?: string;
-	}>;
+	searchParams: Promise<
+		Partial<Record<(typeof authorizeParams)[number], string | string[]>>
+	>;
 }
 
 /**
@@ -93,9 +103,16 @@ const isMobileUA = (
 };
 
 const Page = async ({ searchParams }: PageProps) => {
-	const { client_id, redirect_uri, scope, state } = await searchParams;
+	const input = await searchParams;
+	const { client_id, redirect_uri } = input;
 
-	if (!client_id?.trim() || !redirect_uri?.trim()) {
+	if (
+		typeof client_id !== 'string' ||
+		!client_id.trim() ||
+		typeof redirect_uri !== 'string' ||
+		!redirect_uri.trim() ||
+		authorizeParams.some((key) => Array.isArray(input[key]))
+	) {
 		return (
 			<PageFrame>
 				<InvalidRequestView />
@@ -104,9 +121,11 @@ const Page = async ({ searchParams }: PageProps) => {
 	}
 
 	const me = await fetchMe();
-	const qs = new URLSearchParams({ client_id, redirect_uri });
-	if (scope) qs.set('scope', scope);
-	if (state) qs.set('state', state);
+	const qs = new URLSearchParams();
+	for (const key of authorizeParams) {
+		const value = input[key];
+		if (typeof value === 'string') qs.set(key, value);
+	}
 	const from = `/sso-authorize?${qs}`;
 
 	if (!me) {
@@ -116,7 +135,7 @@ const Page = async ({ searchParams }: PageProps) => {
 		// On mobile: let the client try the deep link first, then show login fallback.
 		// On desktop: redirect to /login immediately.
 		if (!isMobileUA(ua, secChUaFormFactors)) {
-			redirect(`/login?from=${encodeURIComponent(from)}`);
+			redirect(loginUrlWithFrom(from));
 		}
 	}
 
