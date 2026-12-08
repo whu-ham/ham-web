@@ -159,6 +159,7 @@
 			"authorize": "Authorize",
 			"previouslyAuthorized": "You've previously authorized this app",
 			"fetchFailed": "Failed to load authorization details",
+			"invalidClient": "This app connection is invalid or has expired. Return to the app that opened this page and set up a new connection to Ham. Reloading this page will not help.",
 			"submitFailed": "Authorization failed",
 			"serverError": "Server error, please retry later",
 			"accessDenied": "Authorization cancelled",
