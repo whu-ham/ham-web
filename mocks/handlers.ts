@@ -1,12 +1,13 @@
 /**
  * @author Claude
- * @version 1.1
- * @date 2026/9/23 00:41:00
+ * @version 1.2
+ * @date 2026/12/8 11:30:25
  *
  * MSW request handlers for token and auth API endpoints.
  * Intercepts /api/tokens/** and /api/auth/** requests and returns mock data.
  */
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
 
 import { mockMe, mockTokenList } from '@/mocks/data';
 

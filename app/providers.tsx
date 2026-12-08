@@ -1,48 +1,35 @@
 /**
  * @author Claude
- * @version 1.3
- * @date 2025/1/24 22:52
+ * @version 1.4
+ * @date 2026/12/8 11:30:25
  *
- * HeroUI v3 no longer requires a Provider component — the library
- * ships self-contained via React Aria Components, so we only keep
- * the `Toaster` host here.
- *
- * In development, MSW is initialized before the app renders so that
- * mock API handlers are active from the first network request.
- *
- * M1 fix: MSW is only loaded when NEXT_PUBLIC_ENABLE_MSW is explicitly
- * set to 'true'. This prevents the msw package and mock handlers from
- * accidentally being included in production bundles.
+ * Shared app providers. Browser mocks start only when explicitly enabled.
  */
 
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { ReactNode, useCallback, useState } from 'react';
 import { SSRProvider } from 'react-aria';
 import { Toaster } from 'react-hot-toast';
 
 const isMswEnabled = process.env.NEXT_PUBLIC_ENABLE_MSW === 'true';
+// MSW 3's browser entry point excludes Node, including the Client Component SSR graph.
+const MswInitializer = dynamic(() => import('@/mocks/browser'), { ssr: false });
 
 export const Providers = ({ children }: { children: ReactNode }) => {
 	const [mswReady, setMswReady] = useState(!isMswEnabled);
-
-	useEffect(() => {
-		if (!isMswEnabled) return;
-		import('@/mocks/browser').then(({ worker }) => {
-			worker.start({ onUnhandledRequest: 'bypass' }).then(() => {
-				setMswReady(true);
-			});
-		});
-	}, []);
-
-	if (!mswReady) {
-		return null;
-	}
+	const markMswReady = useCallback(() => setMswReady(true), []);
 
 	return (
-		<SSRProvider>
-			{children}
-			<Toaster />
-		</SSRProvider>
+		<>
+			{isMswEnabled && <MswInitializer onReady={markMswReady} />}
+			{mswReady && (
+				<SSRProvider>
+					{children}
+					<Toaster />
+				</SSRProvider>
+			)}
+		</>
 	);
 };
