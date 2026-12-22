@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.2
- * @date 2026/9/23 02:35:10
+ * @version 1.3
+ * @date 2026/12/8 11:38:40
  *
  * The /sso-authorize screen.
  *
@@ -468,7 +468,32 @@ test.describe('sso authorize — desktop', () => {
 		});
 
 		await expect(sso.errorTitle).toBeVisible();
-		await expect(sso.backToThirdParty).toBeVisible();
+		await expect(sso.backToThirdParty).toHaveCount(0);
+	});
+
+	test('guides an invalid client to set up a new connection', async ({
+		authedPage,
+	}) => {
+		await authedPage.route('**/api/sso/consent/info', (route) =>
+			route.fulfill({
+				status: 400,
+				json: { code: '13001', message: 'Internal backend detail', data: null },
+			})
+		);
+		const sso = new SsoAuthorizePage(authedPage);
+
+		await sso.goto({ clientId: 'dyn_test_client', redirectUri: REDIRECT_URI });
+
+		await expect(sso.errorTitle).toBeVisible();
+		await expect(
+			authedPage.getByText(/set up a new connection to Ham/)
+		).toBeVisible();
+		await expect(authedPage.getByText('Internal backend detail')).toHaveCount(
+			0
+		);
+		await expect(sso.backToThirdParty).toHaveCount(0);
+		await expect(sso.authorizeButton).toHaveCount(0);
+		await expect(authedPage).toHaveURL(/\/sso-authorize/);
 	});
 
 	test('returns to the third-party app when consent confirmation fails', async ({

@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 3.1
- * @date 2026/9/15
+ * @version 3.2
+ * @date 2026/12/8 11:38:40
  *
  * Consent page rendered once the user is signed into HAM Web.
  * Rendering-only — all logic lives in useConsent.
@@ -48,9 +48,12 @@ const ConsentView = () => {
 					{t('errorTitle')}
 				</h1>
 				<p className={'text-sm text-muted'}>{error}</p>
-				<Button variant={'primary'} onPress={() => bail('server_error')}>
-					{t('backToThirdParty')}
-				</Button>
+				{/* Do not link to the callback before the server validates it. */}
+				{info && (
+					<Button variant={'primary'} onPress={() => bail('server_error')}>
+						{t('backToThirdParty')}
+					</Button>
+				)}
 			</div>
 		);
 	}

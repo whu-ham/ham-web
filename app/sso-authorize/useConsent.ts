@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.3
- * @date 2026/9/23 02:35:10
+ * @version 1.4
+ * @date 2026/12/8 11:38:40
  *
  * Custom hook for SSO consent view logic.
  * Handles consent info fetching, scope selection, confirm/reject/switch account.
@@ -14,8 +14,7 @@
  * "Untouched" is `undefined`, never an empty array: deselecting the last
  * optional scope is a real answer, and an empty array used to fall back to
  * every requested scope — rechecking the boxes the user had just cleared
- * and granting them anyway. The duplicated branches in the info-fetch
- * error handler collapse into one.
+ * and granting them anyway.
  */
 
 'use client';
@@ -30,6 +29,8 @@ import { loginUrlWithFrom } from '@/services/redirect';
 import { ApiError, ConsentInfoResponse, WebAuthApi } from '@/services/sso/api';
 import { withRequiredConsentScopes } from '@/app/sso-authorize/consentScopes';
 import { paramsAtom, stageAtom } from '@/app/sso-authorize/store';
+
+const INVALID_OPEN_APP_CODE = '13001';
 
 export interface UseConsentReturn {
 	me: { user_id: string; nickname?: string; avatar_url?: string } | null;
@@ -146,13 +147,18 @@ export const useConsent = (): UseConsentReturn => {
 		})
 			.then((resp) => {
 				if (cancelled) return;
+				setError(null);
 				setInfo(resp);
 			})
-			.catch(() => {
+			.catch((failure: unknown) => {
 				if (cancelled) return;
-				// The backend message is not user-safe and the screen offers
-				// no recovery beyond retrying, so both branches say the same.
-				setError(t('fetchFailed'));
+				setInfo(null);
+				// Use the stable code, never the upstream message.
+				const invalidClient =
+					failure instanceof ApiError &&
+					failure.status === 400 &&
+					failure.code === INVALID_OPEN_APP_CODE;
+				setError(t(invalidClient ? 'invalidClient' : 'fetchFailed'));
 			});
 		return () => {
 			cancelled = true;
