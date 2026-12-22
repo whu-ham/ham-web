@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.2
- * @date 2026/4/21 16:44:26
+ * @version 1.3
+ * @date 2026/12/8 12:16:46
  *
  * Deep link helper: tries to hand the user off to the native HAM App via
  * `ham://sso-authorize?...`. If the tab is still visible after a short
@@ -82,15 +82,17 @@ export const tryLaunchDeepLink = (
 
 /**
  * buildSsoAuthorizeDeepLink constructs the `ham://sso-authorize?...` URL
- * that the native HAM App understands. We mirror exactly the query string
- * the third-party web app attached on the original `/sso-authorize` URL so
- * the App can resume the OAuth 2.0 flow unchanged.
+ * that the native HAM App understands. Carry the supported OAuth request
+ * parameters, including those needed for PKCE and OpenID Connect.
  */
 export const buildSsoAuthorizeDeepLink = (params: {
 	appId: string;
 	scope: string[];
 	state: string;
 	redirectUri: string;
+	codeChallenge?: string;
+	codeChallengeMethod?: string;
+	nonce?: string;
 }): string => {
 	const usp = new URLSearchParams();
 	usp.set('client_id', params.appId);
@@ -101,5 +103,10 @@ export const buildSsoAuthorizeDeepLink = (params: {
 		usp.set('state', params.state);
 	}
 	usp.set('redirect_uri', params.redirectUri);
+	if (params.codeChallenge) usp.set('code_challenge', params.codeChallenge);
+	if (params.codeChallengeMethod) {
+		usp.set('code_challenge_method', params.codeChallengeMethod);
+	}
+	if (params.nonce) usp.set('nonce', params.nonce);
 	return `ham://sso-authorize?${usp.toString()}`;
 };

@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.2
- * @date 2026/5/26 10:42:28
+ * @version 1.3
+ * @date 2026/12/8 12:16:46
  *
  * Jotai atoms for the /sso-authorize page.
  *
@@ -53,10 +53,5 @@ export const deviceKindAtom = atom<DeviceKind>('desktop');
 export const deepLinkUrlAtom = atom<string>((get) => {
 	const params = get(paramsAtom);
 	if (!params) return '';
-	return buildSsoAuthorizeDeepLink({
-		appId: params.appId,
-		scope: params.scope,
-		state: params.state,
-		redirectUri: params.redirectUri,
-	});
+	return buildSsoAuthorizeDeepLink(params);
 });

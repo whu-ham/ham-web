@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.0
- * @date 2026/9/26 20:35:00
+ * @version 1.2
+ * @date 2026/12/8 12:19:14
  *
  * Unit tests for useSsoAuthorize — the orchestrator behind /sso-authorize.
  *
@@ -287,6 +287,29 @@ describe('useSsoAuthorize — desktop', () => {
 });
 
 describe('useSsoAuthorize — mobile deep-link handoff', () => {
+	it('hands a CIMD ID and its PKCE and OIDC parameters to the native app', async () => {
+		const input = {
+			client_id: 'https://client.example/vendor%2Fmodule/client.json',
+			redirect_uri: 'https://client.example/callback?source=a%2Fb',
+			scope: 'openid mcp:read',
+			state: 'state+1&2',
+			code_challenge: 'xTYRBLTDt1gS3-rw_3FBVafZ0iNg9bZYBbG8fRPvkEs',
+			code_challenge_method: 'S256',
+			nonce: ' nonce+/= ',
+		};
+		setUrl(query(input));
+		setUserAgent(IOS_UA);
+		launchDeepLink.mockResolvedValue({ launched: true });
+
+		renderAuthorize(ME);
+
+		await waitFor(() => expect(launchDeepLink).toHaveBeenCalledTimes(1));
+		const target = new URL(launchDeepLink.mock.calls[0]![0].url);
+		expect(target.protocol).toBe('ham:');
+		expect(target.host).toBe('sso-authorize');
+		expect(Object.fromEntries(target.searchParams)).toEqual(input);
+	});
+
 	it('hands the parsed request to the app and stays on the trying screen', async () => {
 		setUrl(
 			query({
