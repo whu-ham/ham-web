@@ -199,18 +199,24 @@ describe('useConsent — consent info', () => {
 		expect(result.current.info).toBeNull();
 	});
 
-	it('shows recovery guidance for an unknown or expired client', async () => {
-		infoSpy.mockRejectedValue(
-			new ApiError(400, { code: '13001', message: 'Sensitive backend detail' })
-		);
+	it.each([
+		['13001', 'invalidClient'],
+		['13002', 'invalidRedirect'],
+	])(
+		'shows recovery guidance for authorization error %s',
+		async (code, message) => {
+			infoSpy.mockRejectedValue(
+				new ApiError(400, { code, message: 'Sensitive backend detail' })
+			);
 
-		const { result } = renderConsent({ appId: 'dyn_test_client' });
+			const { result } = renderConsent({ appId: 'dyn_test_client' });
 
-		await waitFor(() => expect(result.current.error).toBe('invalidClient'));
-		expect(result.current.info).toBeNull();
-		expect(replaceLocation).not.toHaveBeenCalled();
-		expect(confirmSpy).not.toHaveBeenCalled();
-	});
+			await waitFor(() => expect(result.current.error).toBe(message));
+			expect(result.current.info).toBeNull();
+			expect(replaceLocation).not.toHaveBeenCalled();
+			expect(confirmSpy).not.toHaveBeenCalled();
+		}
+	);
 
 	it('ignores a reply that lands after unmount', async () => {
 		let resolveInfo: (value: ConsentInfoResponse) => void = () => undefined;

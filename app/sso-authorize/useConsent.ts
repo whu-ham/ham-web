@@ -31,6 +31,7 @@ import { withRequiredConsentScopes } from '@/app/sso-authorize/consentScopes';
 import { paramsAtom, stageAtom } from '@/app/sso-authorize/store';
 
 const INVALID_OPEN_APP_CODE = '13001';
+const INVALID_REDIRECT_URI_CODE = '13002';
 
 export interface UseConsentReturn {
 	me: { user_id: string; nickname?: string; avatar_url?: string } | null;
@@ -154,11 +155,17 @@ export const useConsent = (): UseConsentReturn => {
 				if (cancelled) return;
 				setInfo(null);
 				// Use the stable code, never the upstream message.
-				const invalidClient =
-					failure instanceof ApiError &&
-					failure.status === 400 &&
-					failure.code === INVALID_OPEN_APP_CODE;
-				setError(t(invalidClient ? 'invalidClient' : 'fetchFailed'));
+				if (failure instanceof ApiError && failure.status === 400) {
+					if (failure.code === INVALID_OPEN_APP_CODE) {
+						setError(t('invalidClient'));
+						return;
+					}
+					if (failure.code === INVALID_REDIRECT_URI_CODE) {
+						setError(t('invalidRedirect'));
+						return;
+					}
+				}
+				setError(t('fetchFailed'));
 			});
 		return () => {
 			cancelled = true;

@@ -486,7 +486,7 @@ test.describe('sso authorize — desktop', () => {
 
 		await expect(sso.errorTitle).toBeVisible();
 		await expect(
-			authedPage.getByText(/set up a new connection to Ham/)
+			authedPage.getByText(/set up a new connection to HAM/)
 		).toBeVisible();
 		await expect(authedPage.getByText('Internal backend detail')).toHaveCount(
 			0
