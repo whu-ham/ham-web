@@ -159,6 +159,8 @@
 			"authorize": "授权",
 			"previouslyAuthorized": "你此前已授权过此应用",
 			"fetchFailed": "授权信息获取失败",
+			"invalidClient": "HAM 无法识别此应用的授权连接。请返回发起授权的应用，重新连接 HAM。若仍然失败，请联系该应用的支持团队。",
+			"invalidRedirect": "此应用的授权返回地址与注册信息不匹配。请从该应用重新发起授权。若仍然失败，请联系该应用的支持团队。",
 			"submitFailed": "授权失败",
 			"serverError": "服务器错误，请稍后重试",
 			"accessDenied": "已取消授权",
