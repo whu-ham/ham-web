@@ -159,7 +159,7 @@
 			"authorize": "Authorize",
 			"previouslyAuthorized": "You've previously authorized this app",
 			"fetchFailed": "Failed to load authorization details",
-			"invalidClient": "HAM could not recognize this app’s authorization connection. Return to the app and set up a new connection to HAM. Contact the app’s support team if the problem persists.",
+			"invalidClient": "HAM could not recognize this app’s authorization connection. Return to the app and set up a new connection to HAM. Reloading this page will not restore the connection. Contact the app’s support team if the problem persists.",
 			"invalidRedirect": "The address this app uses to return from authorization does not match its registration. Restart authorization from the app, or contact its support team if the problem persists.",
 			"submitFailed": "Authorization failed",
 			"serverError": "Server error, please retry later",
