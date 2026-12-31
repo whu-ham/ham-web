@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.5
- * @date 2026/12/31 15:36:12
+ * @version 1.6
+ * @date 2026/12/31 16:54:06
  *
  * Custom hook for SSO consent view logic.
  * Handles consent info fetching, scope selection, confirm/reject/switch account.
@@ -32,6 +32,27 @@ import { paramsAtom, stageAtom } from '@/app/sso-authorize/store';
 
 const INVALID_OPEN_APP_CODE = '13001';
 const INVALID_REDIRECT_URI_CODE = '13002';
+
+// An HTTPS URL client ID identifies a metadata client, not a registered app ID.
+// This check selects guidance only; the server remains responsible for validation.
+const isMetadataClientID = (clientId: string): boolean => {
+	try {
+		const url = new URL(clientId);
+		return (
+			/^https:\/\//i.test(clientId) &&
+			url.protocol === 'https:' &&
+			!!url.hostname &&
+			!url.username &&
+			!url.password &&
+			!url.port &&
+			url.pathname !== '/' &&
+			!/[?#]/.test(clientId) &&
+			new TextEncoder().encode(clientId).length <= 255
+		);
+	} catch {
+		return false;
+	}
+};
 
 export interface UseConsentReturn {
 	me: { user_id: string; nickname?: string; avatar_url?: string } | null;
@@ -159,7 +180,13 @@ export const useConsent = (): UseConsentReturn => {
 				// Use the stable code, never the upstream message.
 				if (failure instanceof ApiError && failure.status === 400) {
 					if (failure.code === INVALID_OPEN_APP_CODE) {
-						setError(t('invalidClient'));
+						setError(
+							t(
+								isMetadataClientID(params.appId)
+									? 'invalidMetadataClient'
+									: 'invalidClient'
+							)
+						);
 						return;
 					}
 					if (failure.code === INVALID_REDIRECT_URI_CODE) {
