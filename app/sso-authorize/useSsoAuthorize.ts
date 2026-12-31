@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 2.4
- * @date 2026/12/8 12:19:19
+ * @version 2.5
+ * @date 2026/12/31 15:36:12
  *
  * Custom hook for /sso-authorize page orchestration.
  *
@@ -45,6 +45,7 @@ const parseParams = (): SsoAuthorizeParams | null => {
 	if (!appId || !redirectUri) {
 		return null;
 	}
+	if (usp.getAll('resource').length > 1) return null;
 	const rawScope = usp.get('scope') ?? '';
 	const scope = rawScope
 		.split(/[\s,]+/)
@@ -63,6 +64,7 @@ const parseParams = (): SsoAuthorizeParams | null => {
 		redirectUri,
 		codeChallenge,
 		codeChallengeMethod,
+		...(usp.has('resource') && { resource: usp.get('resource')! }),
 		nonce,
 	};
 };

@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.4
- * @date 2026/12/8 11:38:40
+ * @version 1.5
+ * @date 2026/12/31 15:36:12
  *
  * Custom hook for SSO consent view logic.
  * Handles consent info fetching, scope selection, confirm/reject/switch account.
@@ -84,6 +84,7 @@ export const useConsent = (): UseConsentReturn => {
 			try {
 				const url = new URL(params.redirectUri);
 				url.searchParams.set('error', oauthError);
+				if (info?.issuer) url.searchParams.set('iss', info.issuer);
 				if (params.state) {
 					url.searchParams.set('state', params.state);
 				}
@@ -94,7 +95,7 @@ export const useConsent = (): UseConsentReturn => {
 				);
 			}
 		},
-		[params.redirectUri, params.state, t]
+		[info, params.redirectUri, params.state, t]
 	);
 
 	const confirm = useCallback(
@@ -144,6 +145,7 @@ export const useConsent = (): UseConsentReturn => {
 			...(params.codeChallengeMethod && {
 				code_challenge_method: params.codeChallengeMethod,
 			}),
+			...(params.resource && { resource: params.resource }),
 			...(params.nonce && { nonce: params.nonce }),
 		})
 			.then((resp) => {
@@ -175,6 +177,7 @@ export const useConsent = (): UseConsentReturn => {
 		params.codeChallenge,
 		params.codeChallengeMethod,
 		params.nonce,
+		params.resource,
 		params.redirectUri,
 		params.scope,
 		params.state,

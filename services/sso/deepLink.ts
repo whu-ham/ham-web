@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.3
- * @date 2026/12/8 12:16:46
+ * @version 1.4
+ * @date 2026/12/31 15:36:12
  *
  * Deep link helper: tries to hand the user off to the native HAM App via
  * `ham://sso-authorize?...`. If the tab is still visible after a short
@@ -93,6 +93,7 @@ export const buildSsoAuthorizeDeepLink = (params: {
 	codeChallenge?: string;
 	codeChallengeMethod?: string;
 	nonce?: string;
+	resource?: string;
 }): string => {
 	const usp = new URLSearchParams();
 	usp.set('client_id', params.appId);
@@ -107,6 +108,7 @@ export const buildSsoAuthorizeDeepLink = (params: {
 	if (params.codeChallengeMethod) {
 		usp.set('code_challenge_method', params.codeChallengeMethod);
 	}
+	if (params.resource) usp.set('resource', params.resource);
 	if (params.nonce) usp.set('nonce', params.nonce);
 	return `ham://sso-authorize?${usp.toString()}`;
 };

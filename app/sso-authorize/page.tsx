@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.5
- * @date 2026/12/8 12:12:55
+ * @version 1.6
+ * @date 2026/12/31 15:36:12
  *
  * SSO authorize page.
  * - Desktop + !me → redirect to /login (server-side)
@@ -66,6 +66,7 @@ const authorizeParams = [
 	'code_challenge',
 	'code_challenge_method',
 	'nonce',
+	'resource',
 ] as const;
 
 interface PageProps {

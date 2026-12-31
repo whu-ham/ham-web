@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.3
- * @date 2026/12/8 12:16:46
+ * @version 1.4
+ * @date 2026/12/31 15:36:12
  *
  * Jotai atoms for the /sso-authorize page.
  *
@@ -30,6 +30,7 @@ export interface SsoAuthorizeParams {
 	codeChallenge?: string;
 	codeChallengeMethod?: string;
 	nonce?: string;
+	resource?: string;
 }
 
 export type Stage =

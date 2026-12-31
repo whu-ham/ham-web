@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 2.5
- * @date 2026/9/23 01:41:09
+ * @version 2.6
+ * @date 2026/12/31 15:36:12
  *
  * HTTP client for the BFF /api/auth/** endpoints (SSO & session).
  *
@@ -86,6 +86,7 @@ export interface ConsentScopeDetail {
 }
 
 export interface ConsentInfoResponse {
+	issuer?: string;
 	app: {
 		client_id: string;
 		name: string;
@@ -138,6 +139,7 @@ export const WebAuthApi = {
 		code_challenge?: string;
 		code_challenge_method?: string;
 		nonce?: string;
+		resource?: string;
 	}) =>
 		request<ConsentInfoResponse>('/sso/consent/info', {
 			method: 'POST',
