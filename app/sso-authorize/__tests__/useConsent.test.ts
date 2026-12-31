@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.1
- * @date 2026/12/8 11:38:17
+ * @version 1.2
+ * @date 2026/12/31 15:36:12
  *
  * Unit tests for useConsent — the logic behind the SSO consent screen.
  *
@@ -407,6 +407,25 @@ describe('useConsent — confirm', () => {
 });
 
 describe('useConsent — denying the request', () => {
+	it.each(['access_denied', 'server_error'] as const)(
+		'returns the validated issuer on %s',
+		async (error) => {
+			const issuer = 'https://issuer.example/path/';
+			const resource = 'https://mcp.example/mcp';
+			infoSpy.mockResolvedValue({ ...INFO, issuer });
+			const { result } = renderConsent({ resource });
+			await waitFor(() => expect(result.current.info?.issuer).toBe(issuer));
+			expect(infoSpy).toHaveBeenCalledWith(
+				expect.objectContaining({ resource })
+			);
+			act(() => result.current.bail(error));
+			const callback = new URL(replaceLocation.mock.calls[0][0]);
+			expect(callback.searchParams.get('iss')).toBe(issuer);
+			expect(callback.searchParams.get('error')).toBe(error);
+			expect(callback.searchParams.get('state')).toBe('st-1');
+		}
+	);
+
 	it('returns an access_denied error with the state to the app', () => {
 		const { result } = renderConsent();
 
