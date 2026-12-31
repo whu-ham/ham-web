@@ -1,7 +1,7 @@
 /**
  * @author Claude
- * @version 1.2
- * @date 2026/12/31 15:36:12
+ * @version 1.3
+ * @date 2026/12/31 16:54:06
  *
  * Unit tests for useConsent — the logic behind the SSO consent screen.
  *
@@ -59,7 +59,10 @@ const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 const { replaceLocation } = vi.hoisted(() => ({ replaceLocation: vi.fn() }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next-intl', () => {
+	const translate = (key: string) => key;
+	return { useTranslations: () => translate };
+});
 vi.mock('react-hot-toast', () => ({
 	default: { error: (...args: unknown[]) => toastError(...args) },
 }));
@@ -217,6 +220,40 @@ describe('useConsent — consent info', () => {
 			expect(confirmSpy).not.toHaveBeenCalled();
 		}
 	);
+
+	it.each([
+		['https://app.example.com/client.json', 'invalidMetadataClient'],
+		['app-1', 'invalidClient'],
+		['dyn_test_client', 'invalidClient'],
+		['not-a-valid-url', 'invalidClient'],
+		['https://app.example.com/', 'invalidClient'],
+		['https://app.example.com/oauth/id/client.json', 'invalidMetadataClient'],
+		['https://app.example.com/client.json?query', 'invalidClient'],
+		['https://app.example.com:8443/client.json', 'invalidClient'],
+		['http://app.example.com/client.json', 'invalidClient'],
+	])('shows client-type-specific guidance for %s', async (appId, message) => {
+		infoSpy.mockRejectedValue(
+			new ApiError(400, { code: '13001', message: 'Sensitive backend detail' })
+		);
+
+		const { result } = renderConsent({ appId });
+
+		await waitFor(() => expect(result.current.error).toBe(message));
+		expect(result.current.info).toBeNull();
+		expect(infoSpy).toHaveBeenCalledTimes(1);
+		expect(replaceLocation).not.toHaveBeenCalled();
+		expect(confirmSpy).not.toHaveBeenCalled();
+	});
+
+	it('keeps redirect errors distinct for a metadata client', async () => {
+		infoSpy.mockRejectedValue(
+			new ApiError(400, { code: '13002', message: '' })
+		);
+		const { result } = renderConsent({
+			appId: 'https://app.example.com/client.json',
+		});
+		await waitFor(() => expect(result.current.error).toBe('invalidRedirect'));
+	});
 
 	it('ignores a reply that lands after unmount', async () => {
 		let resolveInfo: (value: ConsentInfoResponse) => void = () => undefined;
